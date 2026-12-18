@@ -1,5 +1,5 @@
 ﻿<!doctype html>
-<!-- v2 · 2026-12-18 22:06 Lagos -->
+<!-- v3 · 2026-12-18 22:43 Lagos -->
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow,noarchive"><meta name="theme-color" content="#06131c"><title>The Borrowed Sun</title>
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#06131c;color:#fff4dc;font-family:Georgia,serif;overflow:hidden;overscroll-behavior:none}main,#scene,#veil,video,#still,dialog{position:fixed;inset:0;width:100%;height:100%;height:100dvh;border:0;margin:0;padding:0}
@@ -7,7 +7,7 @@ main{overflow:hidden;touch-action:pinch-zoom;user-select:none;-webkit-user-selec
 #scene{isolation:isolate;overflow:hidden;background:#07141e}
 #veil{background-position:center;background-size:cover;filter:blur(30px) brightness(.42);transform:scale(1.22);opacity:.84;z-index:-1}
 video,#still{display:block;object-fit:contain;pointer-events:none}
-#still.fill{object-fit:cover}#still.card{top:8%;height:83%}
+#still.fill{object-fit:cover}#still.card,#still.study{top:8%;height:83%}
 #still.fill:not(.card){animation:drift 18s ease-in-out infinite alternate}
 @keyframes drift{to{transform:scale(1.07)}}@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 button{touch-action:manipulation;border:1px solid #fff4;color:inherit;background:#05151fb3;backdrop-filter:blur(14px);border-radius:50%;display:grid;place-items:center;padding:0;width:48px;height:48px;cursor:pointer;font:25px Georgia}button:focus-visible{outline:2px solid #ffcf79}svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
@@ -19,21 +19,22 @@ input{width:0;flex:1;accent-color:#ffd58c;height:36px;margin:0;cursor:pointer}
 #progress{position:fixed;bottom:0;height:3px;left:0;background:#ffcd7b;transition:width .25s}
 .quiet #top,.quiet #bottom{opacity:0;pointer-events:none}
 dialog{background:#041522ed;color:inherit;max-width:none;max-height:none;overflow:auto;backdrop-filter:blur(12px)}
-#choices{max-width:640px;margin:auto;height:100%;min-height:450px;display:grid;grid-template-rows:auto repeat(3,1fr);gap:14px;padding:max(18px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
+#choices{max-width:640px;margin:auto;height:100%;min-height:450px;display:grid;grid-template-rows:auto repeat(4,1fr);gap:14px;padding:max(18px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}
 #choices button:not(#close){width:100%;height:100%;border-radius:20px;align-content:center;justify-items:center;gap:8px;font-size:clamp(23px,6vw,32px);background-position:center 42%;background-size:cover;text-shadow:0 2px 8px #000}
 #choices svg{width:46px;height:46px}#close{justify-self:end}
 [hidden]{display:none!important}
 </style>
-<main><div id="scene"><div id="veil"></div><img id="still" hidden alt=""><video id="film" playsinline muted autoplay preload="metadata" poster="assets/cover.jpg"></video></div></main>
+<main><div id="scene"><div id="veil"></div><img id="still" hidden alt=""><video id="film" playsinline muted autoplay preload="metadata" poster="assets/twice-cover.jpg"></video></div></main>
 <audio id="bed" loop preload="none"></audio>
 <div id="top"><button id="open" aria-label="Chapters"><svg viewBox="0 0 24 24"><path d="M3 4h18v4H3zM3 11h18v4H3zM3 18h18v2H3z"/></svg></button><span id="chapter"></span><button id="sound" aria-label="Sound"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves"/></svg></button><button id="mode" aria-label="Play or pause"></button></div>
 <div id="bottom"><button id="prev" aria-label="Previous">‹</button><input id="seek" aria-label="Video position" type="range" min="0" max="1000" value="0"><span id="title"></span><button id="next" aria-label="Next">›</button></div>
 <div id="progress"></div><button hidden id="center" aria-label="Play">▶</button>
 <dialog><div id="choices"><button id="close" aria-label="Close">×</button></div></dialog>
 <script>
-const $=q=>document.querySelector(q),v=$('video'),pic=$('#still'),music=$('audio'),main=$('main'),modal=$('dialog'),assets='assets/',story=[],starts=[],chapters=['Three Keys','The Borrowed Sun','Lía'];
+const $=q=>document.querySelector(q),v=$('video'),pic=$('#still'),music=$('audio'),main=$('main'),modal=$('dialog'),assets='assets/',story=[],starts=[],chapters=['Twice · 20s test','Three Keys','The Borrowed Sun','Lía'];
 const add=(id,title='',type='wide')=>story.push({id,title,type,c:starts.length-1});
-starts.push(0);add('myth','','film');for(let i=0;i<12;i++)add('m'+i,'','card');
+starts.push(0);add('twice','','film');add('ggstudy','','study');
+starts.push(story.length);add('myth','','film');for(let i=0;i<12;i++)add('m'+i,'','card');
 for(let id of ['tiers','cast','spiral','symbols',12,13,14,15,16,17,18,19,24,25,'tribes'])add('m'+id,'','card');
 ['The Barefoot Hour','The Fireflies','The Lantern Fleet','The Long Table'].forEach((n,j)=>add('a'+(26+j),n));
 starts.push(story.length);add('south','','film');
@@ -47,17 +48,17 @@ let ix=0,loud=false,playing=false,start,hide,rev=0,wasPlaying=false;
 const wrap=n=>(n+story.length)%story.length;
 function wake(){clearTimeout(hide);document.body.classList.remove('quiet');if(playing&&loud)hide=setTimeout(()=>document.body.classList.add('quiet'),2900)}
 function button(){const isFilm=story[ix].type==='film';$('#mode').textContent=isFilm?(playing?'Ⅱ':'▶'):(pic.classList.contains('fill')?'⊡':'⛶');$('#mode').setAttribute('aria-label',isFilm?'Play or pause':'Fit or fill');$('#center').hidden=!isFilm||playing||modal.open;wake()}
-function sound(){v.muted=!loud;$('#waves').setAttribute('d',loud?'M16 9q3 3 0 6M19 6q6 6 0 12':'M16 10l5 5m0-5-5 5');$('#sound').setAttribute('aria-label',loud?'Mute':'Sound on');if(!loud||story[ix].type==='film'||modal.open)music.pause();else{let bed=story[ix].c===2?'sea':'south';if(music.dataset.id!==bed){music.dataset.id=bed;music.src=assets+bed+'.m4a'}music.play().catch(()=>{})}wake()}
+function sound(){v.muted=!loud;$('#waves').setAttribute('d',loud?'M16 9q3 3 0 6M19 6q6 6 0 12':'M16 10l5 5m0-5-5 5');$('#sound').setAttribute('aria-label',loud?'Mute':'Sound on');if(!loud||story[ix].type==='film'||modal.open)music.pause();else{let bed=story[ix].c===3?'sea':'south';if(music.dataset.id!==bed){music.dataset.id=bed;music.src=assets+bed+'.m4a'}music.play().catch(()=>{})}wake()}
 function play(){let token=rev;v.play().catch(()=>{if(rev===token){playing=false;button()}})}
 function show(n){
  ix=wrap(n);rev++;let {id,title,type,c}=story[ix],isFilm=type==='film';
  v.pause();playing=false;$('#seek').value=0;$('#seek').hidden=!isFilm;$('#title').hidden=isFilm;$('#title').textContent=title;
- $('#chapter').textContent=chapters[c];$('#progress').style.width=100*(ix-starts[c]+1)/((starts[c+1]||story.length)-starts[c])+'%';
+ $('#chapter').textContent=id==='ggstudy'?'GG study · tap to enlarge':chapters[c];$('#progress').style.width=100*(ix-starts[c]+1)/((starts[c+1]||story.length)-starts[c])+'%';
  v.hidden=!isFilm;pic.hidden=isFilm;
- const cover=isFilm?({myth:'cover',south:'v18',sea:'l19',pilot:'p0'})[id]:id;
+ const cover=isFilm?({twice:'twice-cover',myth:'cover',south:'v18',sea:'l19',pilot:'p0'})[id]:id;
  let url=assets+cover+'.jpg';$('#veil').style.backgroundImage='url('+url+')';
  if(isFilm){v.poster=url;v.src=assets+id+'.mp4';sound();play()}
- else{v.removeAttribute('src');v.load();pic.className=type==='face'?'fill':type;pic.src=url;pic.alt=title||chapters[c];sound()}
+ else{v.removeAttribute('src');v.load();pic.className=type==='face'?'fill':type;pic.src=url;pic.alt=id==='ggstudy'?'Gossip Goblin study comparing six opening shots and their thumbnails':title||chapters[c];sound()}
  button();
  let next=story[wrap(ix+1)];if(next.type!=='film')new Image().src=assets+next.id+'.jpg'
 }
@@ -67,10 +68,10 @@ v.ontimeupdate=()=>{if(v.duration)$('#seek').value=1000*v.currentTime/v.duration
 $('#seek').oninput=e=>{if(v.duration)v.currentTime=v.duration*e.target.value/1000;wake()};
 v.onended=()=>show(ix+1);
 $('#sound').onclick=()=>{loud=!loud;sound();if(!v.hidden&&v.paused)play()};
-$('#mode').onclick=()=>{if(v.hidden){pic.classList.toggle('fill');pic.classList.toggle('card',!pic.classList.contains('fill')&&story[ix].type==='card');button()}else v.paused?play():v.pause()};
+$('#mode').onclick=()=>{if(story[ix].id==='ggstudy'){tap();return}if(v.hidden){pic.classList.toggle('fill');pic.classList.toggle('card',!pic.classList.contains('fill')&&story[ix].type==='card');button()}else v.paused?play():v.pause()};
 $('#center').onclick=()=>{loud=true;sound();play()};
 $('#next').onclick=()=>show(ix+1);$('#prev').onclick=()=>show(ix-1);
-function tap(){if(!loud){$('#sound').click();return}if(document.body.classList.contains('quiet'))wake();else $('#mode').click()}
+function tap(){if(story[ix].id==="ggstudy"){window.open(assets+"ggstudy.jpg","_blank","noopener");return}if(!loud){$('#sound').click();return}if(document.body.classList.contains('quiet'))wake();else $('#mode').click()}
 main.ontouchstart=e=>{start=e.touches.length===1?e.touches[0]:null};
 main.ontouchcancel=()=>start=null;
 main.ontouchend=e=>{if(!start||e.touches.length)return;let dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;start=null;if(e.cancelable)e.preventDefault();if(window.visualViewport?.scale>1.05)return;let d=Math.abs(dx)>Math.abs(dy)?dx:dy;if(Math.abs(d)>42)show(ix-Math.sign(d));else if(Math.abs(d)<12)tap()};
@@ -78,8 +79,9 @@ document.querySelectorAll("button").forEach(b=>b.addEventListener("touchend",e=>
 $('#open').onclick=()=>{wasPlaying=playing;modal.showModal();music.pause();v.pause();button()};
 $('#close').onclick=()=>{modal.close();sound();if(wasPlaying)play();button()};
 modal.oncancel=e=>{e.preventDefault();$('#close').click()};
-['M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0','M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a6 6 0 0 1 12 0v2M15 5a4 4 0 0 1 0 7m2 2q5 1 5 7','M2 8q3-4 7 0t7 0q3-4 6 0M2 14q3-4 7 0t7 0q3-4 6 0M2 20q3-4 7 0t7 0q3-4 6 0'].forEach((path,j)=>{let b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+chapters[j];b.style.backgroundImage='linear-gradient(#04132344,#041323aa),url(assets/'+['cover','v13','l0'][j]+'.jpg)';b.onclick=()=>{modal.close();show(starts[j])};$('#choices').append(b)});
+['M3 5h18v14H3zM10 9l5 3-5 3z','M12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2M17 12a5 5 0 1 1-10 0 5 5 0 1 1 10 0','M12 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M2 21v-2a6 6 0 0 1 12 0v2M15 5a4 4 0 0 1 0 7m2 2q5 1 5 7','M2 8q3-4 7 0t7 0q3-4 6 0M2 14q3-4 7 0t7 0q3-4 6 0M2 20q3-4 7 0t7 0q3-4 6 0'].forEach((path,j)=>{let b=document.createElement('button');b.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+chapters[j];b.style.backgroundImage='linear-gradient(#04132344,#041323aa),url(assets/'+['twice-cover','cover','v13','l0'][j]+'.jpg)';b.onclick=()=>{modal.close();show(starts[j])};$('#choices').append(b)});
 onkeydown=e=>{if(modal.open||e.target.tagName==='INPUT')return;if(['ArrowRight','ArrowDown'].includes(e.key))show(ix+1);if(['ArrowUp','ArrowLeft'].includes(e.key))show(ix-1);if(e.key==='Escape')$('#open').click()};
 document.onvisibilitychange=()=>{if(document.hidden){music.pause();v.pause()}else if(v.hidden)sound()};
 show(0)
 </script></html>
+
